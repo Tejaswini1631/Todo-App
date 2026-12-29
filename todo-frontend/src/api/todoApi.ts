@@ -22,7 +22,8 @@ export type CreateTodoInput = {
   completed?: boolean;
 };
 
-const API_URL = 'http://localhost:3001/todos';
+// Render backend API URL
+const API_URL = `${import.meta.env.VITE_API_URL}/todos`;
 
 // Common headers with JWT token
 function getHeaders(token: string) {

@@ -1,5 +1,5 @@
 
-const API_URL = 'http://localhost:3001/users';
+const API_URL = `${import.meta.env.VITE_API_URL}/users`;
 
 export type LoginInput = {
   email: string;
@@ -49,6 +49,7 @@ export async function registerUser(
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);
+
     throw new Error(
       Array.isArray(errorData?.message)
         ? errorData.message.join(', ')
