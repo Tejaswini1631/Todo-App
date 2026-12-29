@@ -26,19 +26,35 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
     }),
 
     // PostgreSQL database connection
-    TypeOrmModule.forRootAsync({
-      inject: [ConfigService],
-      useFactory: (configService: ConfigService) => ({
-        type: 'postgres',
-        host: configService.get<string>('DB_HOST'),
-        port: Number(configService.get<string>('DB_PORT')),
-        username: configService.get<string>('DB_USERNAME'),
-        password: configService.get<string>('DB_PASSWORD'),
-        database: configService.get<string>('DB_DATABASE'),
-        autoLoadEntities: true,
-        synchronize: true,
-      }),
-    }),
+   // PostgreSQL database connection
+TypeOrmModule.forRootAsync({
+  inject: [ConfigService],
+  useFactory: (configService: ConfigService) => {
+    const databaseUrl = configService.get<string>('DATABASE_URL');
+
+    return {
+      type: 'postgres' as const,
+
+      ...(databaseUrl
+        ? {
+            url: databaseUrl,
+            ssl: {
+              rejectUnauthorized: false,
+            },
+          }
+        : {
+           type: 'postgres',
+url: configService.getOrThrow<string>('DATABASE_URL'),
+ssl: {
+  rejectUnauthorized: false,
+},
+          }),
+
+      autoLoadEntities: true,
+      synchronize: true,
+    };
+  },
+}),
 
     // Application modules
     UsersModule,
