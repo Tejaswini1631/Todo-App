@@ -25,36 +25,19 @@ export const { ObserveModule, ObserveInstrument } = createObserveModule();
       serviceId: 'todo-backend',
     }),
 
-    // PostgreSQL database connection
-   // PostgreSQL database connection
-TypeOrmModule.forRootAsync({
-  inject: [ConfigService],
-  useFactory: (configService: ConfigService) => {
-    const databaseUrl = configService.get<string>('DATABASE_URL');
-
-    return {
-      type: 'postgres' as const,
-
-      ...(databaseUrl
-        ? {
-            url: databaseUrl,
-            ssl: {
-              rejectUnauthorized: false,
-            },
-          }
-        : {
-           type: 'postgres',
-url: configService.getOrThrow<string>('DATABASE_URL'),
-ssl: {
-  rejectUnauthorized: false,
-},
-          }),
-
-      autoLoadEntities: true,
-      synchronize: true,
-    };
-  },
-}),
+    // PostgreSQL database connection (Neon)
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => ({
+        type: 'postgres' as const,
+        url: configService.getOrThrow<string>('DATABASE_URL'),
+        ssl: {
+          rejectUnauthorized: false,
+        },
+        autoLoadEntities: true,
+        synchronize: true,
+      }),
+    }),
 
     // Application modules
     UsersModule,
