@@ -1,0 +1,105 @@
+POST http://localhost:3001/todos
+Content-Type: application/json
+
+{
+  "id": 2,
+  "title": "Learn NestJS",
+  "description": "Practice CRUD APIs",
+  "completed": false
+}
+### GET-Get All Todos
+
+GET http://localhost:3001/todos/999
+
+### GET Todo by ID
+GET http://localhost:3001/todos/2
+
+### PATCH - Update Todo
+PATCH http://localhost:3001/todos/2
+Content-Type: application/json
+
+{
+  "completed": true
+}
+
+### DELETE - Remove Todo
+DELETE http://localhost:3001/todos/2
+
+### Invalid Todo
+POST http://localhost:3001/todos
+Content-Type: application/json
+
+{
+  "title": 123,
+  "description": "Practice validation"
+}
+### Test Unknown Property
+POST http://localhost:3001/todos
+Content-Type: application/json
+
+{
+  "title": "Learn NestJS",
+  "description": "Practice DTO validation",
+  "completed": false,
+  "author": "Tejaswini"
+}
+
+### PATCH - Invalid Update
+PATCH http://localhost:3001/todos/2
+Content-Type: application/json
+
+{
+  "title": 123
+}
+### POST - Create Todo
+POST http://localhost:3001/todos
+Content-Type: application/json
+
+{
+  "title": "Learn NestJS",
+  "description": "Practice CRUD APIs",
+  "completed": false
+}
+
+### DELETE - Non-existing Todo
+DELETE http://localhost:3001/todos/100 
+
+### GET - Invalid ID
+GET http://localhost:3001/todos/abc 
+
+### GET - Pagination
+GET http://localhost:3001/todos?page=1&limit=5 
+
+### Completed Todos
+GET http://localhost:3001/todos?completed=true 
+
+### Pending Todos
+GET http://localhost:3001/todos?completed=localhost:3001/todos?completed=false
+
+### Completed Todos - Page 1
+GET http://localhost:3001/todos?page=1&limit=2&completed=true
+
+### All Todos - Page 1
+GET http://localhost:3001/todos?page=1&limit=5
+
+### POST - Authorized Todo
+POST http://localhost:3001/todos
+Content-Type: application/json
+Authorization: Bearer my-secret-token
+
+{
+  "title": "Learn Guards",
+  "description": "Practice authorization",
+  "completed": false
+}
+
+### POST - Unauthorized Todo
+POST http://localhost:3001/todos
+Content-Type: application/json
+
+{
+  "title": "Unauthorized task",
+  "completed": false
+}
+
+GET http://localhost:3001/todos.

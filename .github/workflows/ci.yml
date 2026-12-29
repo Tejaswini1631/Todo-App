@@ -1,0 +1,83 @@
+
+name: Todo App CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: todo-backend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: todo-backend
+        run: npm ci
+
+      - name: Run backend tests
+        working-directory: todo-backend
+        run: npm test
+
+  frontend-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: todo-frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: todo-frontend
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: todo-frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: todo-frontend
+        run: npm run build
+
+  e2e-tests:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: todo-frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: todo-frontend
+        run: npm ci
+
+      - name: Install Playwright Chromium
+        working-directory: todo-frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: todo-frontend
+        run: npm run test:e2e

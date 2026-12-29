@@ -1,0 +1,48 @@
+
+services:
+  db:
+    image: postgres:16
+    container_name: todo-postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Teju@1631
+      POSTGRES_DB: todo_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d todo_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./todo-backend
+    container_name: todo-backend
+    restart: always
+    ports:
+      - "3001:3001"
+    environment:
+      DB_HOST: db
+      DB_PORT: "5432"
+      DB_USERNAME: postgres
+      DB_PASSWORD: Teju@1631
+      DB_DATABASE: todo_db
+      JWT_SECRET: bb85d794f6c89ed2986d73e209224aad79945e9a3c1a0043250e3398339240e5
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./todo-frontend
+    container_name: todo-frontend
+    restart: always
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
