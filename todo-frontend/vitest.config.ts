@@ -9,5 +9,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: './src/setupTests.ts',
     css: true,
+
+    // Run only frontend unit tests
+    include: ['src/**/*.test.{ts,tsx}'],
   },
 });
