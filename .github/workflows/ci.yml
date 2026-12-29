@@ -3,7 +3,7 @@ name: Todo App CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, devops-testing]
   pull_request:
     branches: [main]
 
@@ -59,6 +59,31 @@ jobs:
   e2e-tests:
     runs-on: ubuntu-latest
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ci-postgres-password
+          POSTGRES_DB: todo_db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d todo_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: 127.0.0.1
+      DB_PORT: 5432
+      DB_USERNAME: postgres
+      DB_PASSWORD: ci-postgres-password
+      DB_DATABASE: todo_db
+      JWT_SECRET: ci-only-test-secret-change-this
+      E2E_EMAIL: ci-test@example.com
+      E2E_PASSWORD: TestPassword123
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -68,7 +93,43 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: todo-frontend/package-lock.json
+          cache-dependency-path: |
+            todo-backend/package-lock.json
+            todo-frontend/package-lock.json
+
+      - name: Install backend dependencies
+        working-directory: todo-backend
+        run: npm ci
+
+      - name: Build backend
+        working-directory: todo-backend
+        run: npm run build
+
+      - name: Start backend
+        working-directory: todo-backend
+        run: |
+          npm run start:prod > /tmp/backend.log 2>&1 &
+          echo $! > /tmp/backend.pid
+
+      - name: Wait for backend
+        run: |
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:3001/api-docs > /dev/null; then
+              echo "Backend is ready"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "Backend failed to start"
+          cat /tmp/backend.log
+          exit 1
+
+      - name: Create E2E test account
+        run: |
+          curl --fail-with-body -X POST \
+            http://127.0.0.1:3001/users/register \
+            -H "Content-Type: application/json" \
+            -d "{\"name\":\"CI Test User\",\"email\":\"$E2E_EMAIL\",\"password\":\"$E2E_PASSWORD\"}"
 
       - name: Install frontend dependencies
         working-directory: todo-frontend
